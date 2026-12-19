@@ -145,4 +145,4 @@ public/          the web page (plain HTML, CSS, and JavaScript)
 ## Notes
 
 Unofficial and unaffiliated with ForexFactory. Scraping their calendar may conflict with
-their terms of use, so keep request rates sensible.
+their terms of use, anyway, take care love you
