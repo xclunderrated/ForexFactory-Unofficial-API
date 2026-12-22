@@ -3,7 +3,7 @@
 ![Node](https://img.shields.io/badge/Node-18%2B-3c873a?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)
 ![Build](https://img.shields.io/badge/build-none-blue)
-![License](https://img.shields.io/badge/license-unofficial-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 **A tiny, zero-dependency unofficial API and web UI for the ForexFactory economic calendar.**
 
@@ -129,3 +129,5 @@ public/index.html   web UI (inline CSS + JS)
 ## Notes
 
 Unofficial and unaffiliated with ForexFactory. Scraping their calendar may conflict with their terms of use — take care, love you.
+
+Released under the [MIT License](LICENSE) — use it, copy it, modify it, sell it, full control.
