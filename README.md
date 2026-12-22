@@ -1,45 +1,52 @@
-# ForexFactory calendar
+# ForexFactory Calendar
 
-An unofficial reader for the ForexFactory economic calendar. It serves a small web page
-and a REST API that returns the day's events as JSON or CSV.
+![Node](https://img.shields.io/badge/Node-18%2B-3c873a?logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)
+![Build](https://img.shields.io/badge/build-none-blue)
+![License](https://img.shields.io/badge/license-unofficial-lightgrey)
 
-## Run it
+**A tiny, zero-dependency unofficial API and web UI for the ForexFactory economic calendar.**
 
-```bash
-npm install
-npm start
+One file, no build step, no `npm install`. Returns events as JSON or CSV.
+
+## Quick start
+
+```sh
+npm start          # or: node server.js
 ```
 
-Then open <http://localhost:3000>.
+Open [http://localhost:3000](http://localhost:3000). Set `PORT` to change the port.
 
 ## Endpoints
 
-| Endpoint | Returns |
-| :--- | :--- |
-| `GET /api/v1/today` | today's events |
-| `GET /api/v1/yesterday` | yesterday's events |
-| `GET /api/v1/tomorrow` | tomorrow's events |
-| `GET /api/v1/high-impact` | today's high-impact (red folder) events |
-| `GET /api/v1/calendar` | any date, with the filters below |
-| `GET /api/v1/calendar/2024-05-15` | one date |
-| `GET /api/v1/calendar/2024-05-15.csv` | one date as CSV |
-| `GET /api/v1/currencies` | currencies seen in today's data |
-| `GET /api/v1/metrics` | cache and uptime numbers |
-| `GET /api/v1/spec` | a partial OpenAPI description |
-| `GET /api/health` | health check |
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/v1/today` | Today's events |
+| `GET /api/v1/yesterday` | Yesterday's events |
+| `GET /api/v1/tomorrow` | Tomorrow's events |
+| `GET /api/v1/high-impact` | Today's high-impact (red folder) events |
+| `GET /api/v1/calendar` | Any date, filterable |
+| `GET /api/v1/calendar/2024-05-15` | Events for one date |
+| `GET /api/v1/calendar/2024-05-15.csv` | One date as CSV |
+| `GET /api/v1/currencies` | Currencies in today's data |
+| `GET /api/v1/metrics` | Cache and uptime stats |
+| `GET /api/v1/spec` | Partial OpenAPI spec |
+| `GET /api/health` | Health check |
+
+The `/api/...` aliases work without `/v1` too.
 
 ## Filters
 
-These work on `/api/v1/calendar` and can be combined.
+Combine any of these on `/api/v1/calendar`:
 
 | Parameter | Description | Example |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `date` | `today`, `yesterday`, `tomorrow`, or `YYYY-MM-DD` | `?date=2024-05-15` |
-| `currency` | comma-separated currency codes | `?currency=USD,EUR` |
+| `currency` | Comma-separated codes | `?currency=USD,EUR` |
 | `impact` | `High`, `Medium`, `Low`, `Non-Economic` | `?impact=High` |
-| `search` | word from the event title | `?search=CPI` |
-| `hasActual` | `true` returns only events with a released number | `?hasActual=true` |
-| `limit` | maximum number of events | `?limit=10` |
+| `search` | Word in the event title | `?search=CPI` |
+| `hasActual` | Only events with a released number | `?hasActual=true` |
+| `limit` | Max events returned | `?limit=10` |
 | `format` | `json` (default) or `csv` | `?format=csv` |
 
 ## Response
@@ -71,8 +78,7 @@ These work on `/api/v1/calendar` and can be combined.
 }
 ```
 
-`actualStatus` is `better`, `worse`, or `neutral`, based on the cell styling on the source page.
-`totalEventsFound` is the number of events after filtering, before `limit` is applied.
+`actualStatus` is `better`, `worse`, or `neutral`. `totalEventsFound` is the filtered count before `limit` is applied.
 
 ## CSV
 
@@ -81,68 +87,45 @@ Date,Time,Currency,Impact,ImpactScore,ImpactTitle,Title,Actual,Forecast,Previous
 "Wed May 15","8:30am","USD","High","3","High Impact Expected","CPI m/m","0.3%","0.4%","0.4%","better","false"
 ```
 
-## Spreadsheets
-
-```excel
-=IMPORTDATA("https://your-domain.com/api/v1/calendar/today.csv")
-```
-
-For a specific date:
-
-```excel
-=IMPORTDATA("https://your-domain.com/api/v1/calendar/2024-05-15.csv")
-```
+Works with spreadsheets: `=IMPORTDATA("https://your-domain.com/api/v1/calendar/today.csv")`
 
 ## Examples
 
-```bash
-# High-impact USD events today
+```sh
 curl "https://your-domain.com/api/v1/calendar?date=today&currency=USD&impact=High"
-
-# Save one day as CSV
 curl "https://your-domain.com/api/v1/calendar/2024-05-15.csv" -o calendar.csv
 ```
 
 ```js
 const res = await fetch("https://your-domain.com/api/v1/calendar?date=today&impact=High");
-const data = await res.json();
-
-for (const event of data.events) {
-  console.log(event.time, event.currency, event.title, event.actual);
-}
+const { events } = await res.json();
+for (const e of events) console.log(e.time, e.currency, e.title, e.actual);
 ```
 
-```python
+```py
 import requests
 
-res = requests.get("https://your-domain.com/api/v1/calendar", params={
-    "date": "today",
-    "currency": "USD,EUR",
-    "impact": "High",
-})
-res.raise_for_status()
-
-for event in res.json()["events"]:
-    print(event["time"], event["currency"], event["title"])
+res = requests.get("https://your-domain.com/api/v1/calendar",
+                   params={"date": "today", "currency": "USD,EUR", "impact": "High"})
+for e in res.json()["events"]:
+    print(e["time"], e["currency"], e["title"])
 ```
 
 ## How it works
 
-- Reads the calendar through `r.jina.ai`, then falls back to the page itself and finally
-  the FairEconomy weekly JSON feed.
-- Keeps successful results in memory: 3 minutes for today and future dates, 24 hours for past dates.
-- CORS is open, so browser clients can call the API directly.
-
-Times are exactly as published by ForexFactory; the API does not convert timezones.
+- Scrapes via `r.jina.ai`, then direct ForexFactory HTML, then the FairEconomy weekly JSON feed (direct, with a Jina reader fallback).
+- Caches successful results in memory (max 100 dates): 3 min for current/future dates, 24 h for past dates.
+- Returns `503` if every source fails, so outages are never disguised as empty days.
+- Open CORS, JSON errors, `HEAD`/`OPTIONS` support, and a safe HTML parser with no external libraries.
+- Times are as published by ForexFactory; no timezone conversion.
 
 ## Layout
 
 ```
-server.ts        scraping, cache, and the API routes
-public/          the web page (plain HTML, CSS, and JavaScript)
+server.js           scraping, cache, API routes, static serving (no dependencies)
+public/index.html   web UI (inline CSS + JS)
 ```
 
 ## Notes
 
-Unofficial and unaffiliated with ForexFactory. Scraping their calendar may conflict with
-their terms of use, anyway, take care love you
+Unofficial and unaffiliated with ForexFactory. Scraping their calendar may conflict with their terms of use — take care, love you.

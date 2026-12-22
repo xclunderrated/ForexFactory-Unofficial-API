@@ -1,134 +1,116 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forex calendar</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forex calendar</title>
+<style>
+:root{color-scheme:light dark;--b:#f8f6f1;--f:#1b1a17;--m:#6d685e;--r:#ddd8cd;--a:#8a5a2b;--hi:#b3261e;--me:#a86400;--lo:#5f7026;--no:#8a8a8a}
+@media(prefers-color-scheme:dark){:root{--b:#161512;--f:#eae5d9;--m:#9b9588;--r:#322f28;--a:#d2a66d;--hi:#e2685c;--me:#d69a3f;--lo:#a8b866;--no:#8c8c8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--b);color:var(--f);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:880px;margin:auto;padding:36px 20px 56px}
+header{border-bottom:2px solid var(--f);padding-bottom:12px;margin-bottom:18px}
+h1{margin:0 0 2px;font:600 30px/1.1 Georgia,serif}
+.sub{margin:0;color:var(--m);font-size:13px}
+.tabs{display:flex;gap:16px;margin-top:10px}
+a{color:var(--a)}
+.tabs a{color:var(--m);font-size:13px;text-decoration:none;border-bottom:2px solid transparent;padding:2px 0}
+.tabs a.active,.tabs a:hover{color:var(--f);border-color:var(--f)}
+.toolbar,.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar{margin-bottom:16px}
+.right{margin-left:auto}
+button,.linkish{font:inherit;font-size:13px;color:var(--f);background:none;border:1px solid var(--r);border-radius:2px;padding:3px 9px;cursor:pointer;text-decoration:none}
+button:hover,.linkish:hover{border-color:var(--f)}
+.linkish{border:0;color:var(--m);padding:3px 2px;text-decoration:underline}
+input{font:inherit;font-size:13px;color:var(--f);background:none;border:0;border-bottom:1px solid var(--r);padding:4px 2px}
+input[type=date]{width:132px}
+input[type=search]{width:160px}
+input:focus{outline:0;border-color:var(--f)}
+.check{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--m)}
+.check input{accent-color:var(--a)}
+.status{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--r);color:var(--m);font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;min-width:620px;border-collapse:collapse}
+th{padding:7px 8px;border-bottom:1px solid var(--f);color:var(--m);font-size:11px;letter-spacing:.08em;text-align:left;text-transform:uppercase}
+td{padding:6px 8px;border-bottom:1px solid var(--r);vertical-align:top}
+tbody tr:hover{background:#80808014}
+.time,.num{font:12px ui-monospace,monospace;white-space:nowrap}
+.time{color:var(--m)}
+.ccy{font-size:13px;font-weight:650;white-space:nowrap}
+.num{text-align:right}
+.better{color:var(--lo)}
+.worse{color:var(--hi)}
+.dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%}
+.high{background:var(--hi)}
+.medium{background:var(--me)}
+.low{background:var(--lo)}
+.non{background:var(--no)}
+.impact{font-size:12px;white-space:nowrap}
+.empty{padding:16px 8px;color:var(--m);font-style:italic}
+.doc{max-width:700px}
+.doc p,.doc ul,.doc dl{font-size:14px}
+.doc h2{margin:24px 0 5px;color:var(--m);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.doc pre{margin:8px 0 14px;padding:10px 12px;overflow:auto;border-left:2px solid var(--r);background:#80808014;font-size:12px;line-height:1.5}
+code{font:12px ui-monospace,monospace;background:#8080801f;padding:1px 4px;border-radius:2px}
+pre code{padding:0;background:none}
+.params{display:grid;grid-template-columns:150px 1fr;gap:6px 14px}
+.params dt{font:12px ui-monospace,monospace}
+.params dd{margin:0;color:var(--m)}
+.params code{color:var(--f)}
+footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--r);color:var(--m);font-size:12px}
+footer p{margin:0}
+[hidden]{display:none!important}
+@media(max-width:620px){.wrap{padding-top:24px}.right{margin-left:0}input[type=search]{width:130px}th,td{padding:6px 5px}table{min-width:0}th:nth-child(n+6),td:nth-child(n+6){display:none}.params{grid-template-columns:1fr;gap:2px}.params dd{margin-bottom:6px}}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Forex calendar</h1>
-      <p class="sub">Unofficial ForexFactory API.</p>
-      <nav class="tabs">
-        <a href="#calendar" data-view="calendar">calendar</a>
-        <a href="#api" data-view="api">api</a>
-      </nav>
-    </header>
-
-    <section id="view-calendar">
-      <div class="toolbar">
-        <div class="group">
-          <button id="prev" type="button" title="Previous day" aria-label="Previous day">&larr;</button>
-          <input id="date" type="date" aria-label="Date">
-          <button id="next" type="button" title="Next day" aria-label="Next day">&rarr;</button>
-          <button id="today" type="button">today</button>
-          <a id="csv" class="linkish" href="#" title="Download this day as CSV">csv</a>
-          <button id="reload" class="linkish" type="button">reload</button>
-        </div>
-        <div class="group right">
-          <input id="q" type="search" placeholder="filter events" aria-label="Filter events">
-          <label class="check"><input id="high" type="checkbox"> high impact only</label>
-        </div>
-      </div>
-
-      <p id="status" class="status">loading&hellip;</p>
-
-      <div class="tablewrap">
-        <table id="cal">
-          <thead>
-            <tr>
-              <th>time</th>
-              <th>ccy</th>
-              <th>impact</th>
-              <th>event</th>
-              <th class="num">actual</th>
-              <th class="num">forecast</th>
-              <th class="num">previous</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <p id="empty" class="empty" hidden>Nothing scheduled for this day.</p>
-    </section>
-
-    <section id="view-api" class="doc" hidden>
-      <p>This is a small, unofficial API that reads the ForexFactory economic calendar and returns it
-        as JSON or CSV. Every endpoint is a plain <code>GET</code>, so you can open any of them in a browser.</p>
-
-      <h2>Base url</h2>
-      <p><code class="base">http://localhost:3000</code></p>
-
-      <h2>Endpoints</h2>
-      <dl class="params endpoints">
-        <dt><a href="/api/v1/today" target="_blank" rel="noreferrer"><code>/api/v1/today</code></a></dt>
-        <dd>today's releases</dd>
-
-        <dt><a href="/api/v1/yesterday" target="_blank" rel="noreferrer"><code>/api/v1/yesterday</code></a></dt>
-        <dd>yesterday's releases</dd>
-
-        <dt><a href="/api/v1/tomorrow" target="_blank" rel="noreferrer"><code>/api/v1/tomorrow</code></a></dt>
-        <dd>tomorrow's schedule</dd>
-
-        <dt><a href="/api/v1/high-impact" target="_blank" rel="noreferrer"><code>/api/v1/high-impact</code></a></dt>
-        <dd>only red-folder events</dd>
-
-        <dt><a href="/api/v1/calendar" target="_blank" rel="noreferrer"><code>/api/v1/calendar</code></a></dt>
-        <dd>any date, with the filters below</dd>
-
-        <dt><a href="/api/v1/calendar/2024-05-15.csv" target="_blank" rel="noreferrer"><code>/api/v1/calendar/2024-05-15.csv</code></a></dt>
-        <dd>one day as a CSV file</dd>
-
-        <dt><a href="/api/v1/currencies" target="_blank" rel="noreferrer"><code>/api/v1/currencies</code></a></dt>
-        <dd>currencies seen in today's data</dd>
-
-        <dt><a href="/api/health" target="_blank" rel="noreferrer"><code>/api/health</code></a></dt>
-        <dd>a quick "is it alive" check</dd>
-      </dl>
-
-      <h2>Filters</h2>
-      <p>Add any of these to <code>/api/v1/calendar</code> as query parameters. You can combine them.</p>
-      <dl class="params">
-        <dt>date</dt>
-        <dd><code>today</code>, <code>yesterday</code>, <code>tomorrow</code>, or <code>2024-05-15</code></dd>
-
-        <dt>currency</dt>
-        <dd>one or more codes, separated by commas — <code>USD,EUR,GBP</code></dd>
-
-        <dt>impact</dt>
-        <dd><code>High</code>, <code>Medium</code>, <code>Low</code>, <code>Non-Economic</code></dd>
-
-        <dt>search</dt>
-        <dd>a word from the event title — <code>CPI</code></dd>
-
-        <dt>hasActual</dt>
-        <dd><code>true</code> returns only events that already have a released number</dd>
-
-        <dt>limit</dt>
-        <dd>maximum number of events to return — <code>10</code></dd>
-
-        <dt>format</dt>
-        <dd><code>json</code> (default) or <code>csv</code></dd>
-      </dl>
-
-      <h2>Examples</h2>
-
-      <p>High-impact USD events today, from a terminal:</p>
-      <pre><code>curl "<span class="base">http://localhost:3000</span>/api/v1/calendar?date=today&amp;currency=USD&amp;impact=High"</code></pre>
-
-      <p>In JavaScript:</p>
-      <pre><code>const res = await fetch("<span class="base">http://localhost:3000</span>/api/v1/calendar?date=today&amp;impact=High");
+<div class="wrap">
+<header><h1>Forex calendar</h1><p class="sub">Unofficial ForexFactory API.</p><nav class="tabs"><a href="#calendar" data-view="calendar">calendar</a><a href="#api" data-view="api">api</a></nav></header>
+<section id="view-calendar">
+<div class="toolbar">
+<div class="group"><button id="prev" type="button" title="Previous day" aria-label="Previous day">&larr;</button><input id="date" type="date" aria-label="Date"><button id="next" type="button" title="Next day" aria-label="Next day">&rarr;</button><button id="today" type="button">today</button><a id="csv" class="linkish" href="#" title="Download this day as CSV">csv</a><button id="reload" class="linkish" type="button">reload</button></div>
+<div class="group right"><input id="q" type="search" placeholder="filter events" aria-label="Filter events"><label class="check"><input id="high" type="checkbox"> high impact only</label></div>
+</div>
+<p id="status" class="status">loading&hellip;</p>
+<div class="tw"><table id="cal"><thead><tr><th>time</th><th>ccy</th><th>impact</th><th>event</th><th class="num">actual</th><th class="num">forecast</th><th class="num">previous</th></tr></thead><tbody></tbody></table></div>
+<p id="empty" class="empty" hidden>Nothing scheduled for this day.</p>
+</section>
+<section id="view-api" class="doc" hidden>
+<p>Small unofficial API for the ForexFactory economic calendar, available as JSON or CSV. Every endpoint is a plain <code>GET</code>, so you can open any of them in a browser.</p>
+<h2>Base url</h2><p><code class="base">http://localhost:3000</code></p>
+<h2>Endpoints</h2>
+<ul>
+<li><a href="/api/v1/today"><code>/api/v1/today</code></a> — today's releases</li>
+<li><a href="/api/v1/yesterday"><code>/api/v1/yesterday</code></a> — yesterday's releases</li>
+<li><a href="/api/v1/tomorrow"><code>/api/v1/tomorrow</code></a> — tomorrow's schedule</li>
+<li><a href="/api/v1/high-impact"><code>/api/v1/high-impact</code></a> — only red-folder events</li>
+<li><a href="/api/v1/calendar"><code>/api/v1/calendar</code></a> — any date, with the filters below</li>
+<li><a href="/api/v1/calendar/2024-05-15.csv"><code>/api/v1/calendar/2024-05-15.csv</code></a> — one day as CSV</li>
+<li><a href="/api/v1/currencies"><code>/api/v1/currencies</code></a> — currencies seen in today's data</li>
+<li><a href="/api/health"><code>/api/health</code></a> — a quick "is it alive" check</li>
+</ul>
+<h2>Filters</h2><p>Add these to <code>/api/v1/calendar</code> as query parameters. They can be combined.</p>
+<dl class="params">
+<dt>date</dt><dd><code>today</code>, <code>yesterday</code>, <code>tomorrow</code>, or <code>2024-05-15</code></dd>
+<dt>currency</dt><dd>one or more codes, comma separated — <code>USD,EUR,GBP</code></dd>
+<dt>impact</dt><dd><code>High</code>, <code>Medium</code>, <code>Low</code>, <code>Non-Economic</code></dd>
+<dt>search</dt><dd>a word from the event title — <code>CPI</code></dd>
+<dt>hasActual</dt><dd><code>true</code> returns only events that already have a released number</dd>
+<dt>limit</dt><dd>maximum number of events to return — <code>10</code></dd>
+<dt>format</dt><dd><code>json</code> (default) or <code>csv</code></dd>
+</dl>
+<h2>Examples</h2><p>High-impact USD events today, from a terminal:</p>
+<pre><code>curl "<span class="base">http://localhost:3000</span>/api/v1/calendar?date=today&amp;currency=USD&amp;impact=High"</code></pre>
+<p>In JavaScript:</p>
+<pre><code>const res = await fetch("<span class="base">http://localhost:3000</span>/api/v1/calendar?date=today&amp;impact=High");
 const data = await res.json();
 
 for (const event of data.events) {
   console.log(event.time, event.currency, event.title, event.actual);
 }</code></pre>
-
-      <p>In Python:</p>
-      <pre><code>import requests
+<p>In Python:</p>
+<pre><code>import requests
 
 res = requests.get("<span class="base">http://localhost:3000</span>/api/v1/calendar", params={
     "date": "today",
@@ -138,12 +120,10 @@ res = requests.get("<span class="base">http://localhost:3000</span>/api/v1/calen
 
 for event in res.json()["events"]:
     print(event["time"], event["currency"], event["title"])</code></pre>
-
-      <p>In Google Sheets:</p>
-      <pre><code>=IMPORTDATA("<span class="base">http://localhost:3000</span>/api/v1/calendar/today.csv")</code></pre>
-
-      <h2>What comes back</h2>
-      <pre><code>{
+<p>In Google Sheets:</p>
+<pre><code>=IMPORTDATA("<span class="base">http://localhost:3000</span>/api/v1/calendar/today.csv")</code></pre>
+<h2>What comes back</h2>
+<pre><code>{
   "dateQueried": "2024-05-15",
   "totalEventsFound": 29,
   "returnedEventsCount": 2,
@@ -159,22 +139,36 @@ for event in res.json()["events"]:
     }
   ]
 }</code></pre>
-
-      <h2>Good to know</h2>
-      <ul>
-        <li>Repeated dates are cached: 3 minutes for today and future dates, 24 hours for past dates.</li>
-        <li>Times are exactly as published by ForexFactory. The API does not convert timezones.</li>
-        <li>This is unofficial and unaffiliated with ForexFactory. Keep request rates sensible.</li>
-      </ul>
-    </section>
-
-    <footer>
-      <p>Data scraped from <a href="https://www.forexfactory.com/calendar">forexfactory.com</a>.
-        Unofficial and unaffiliated. <a href="/api/health">api status</a>.</p>
-    </footer>
-  </div>
-
-  <noscript>This page needs JavaScript to load the calendar.</noscript>
-  <script src="/app.js"></script>
+<h2>Good to know</h2>
+<ul><li>Repeated dates are cached: 3 minutes for today and future dates, 24 hours for past dates.</li><li>Times are exactly as published by ForexFactory. The API does not convert timezones.</li><li>This is unofficial and unaffiliated with ForexFactory. Keep request rates sensible.</li></ul>
+</section>
+<footer><p>Data scraped from <a href="https://www.forexfactory.com/calendar">forexfactory.com</a>. Unofficial and unaffiliated. <a href="/api/health">api status</a>.</p></footer>
+</div>
+<noscript>This page needs JavaScript to load the calendar.</noscript>
+<script>
+const $=s=>document.querySelector(s),D=$("#date"),B=$("#cal tbody"),T=$("#cal"),E=$("#empty"),S=$("#status"),V=$("#view-calendar"),A=$("#view-api"),tabs=[...document.querySelectorAll(".tabs a")],pad=n=>String(n).padStart(2,"0"),st={date:today(),events:[],q:"",high:false,failed:false};
+function today(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function shift(iso,n){const[y,m,d]=iso.split("-").map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`}
+function nice(iso){const[y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function mins(t){const m=/^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec((t||"").trim());return m?(Number(m[1])%12+(m[3].toLowerCase()==="pm"?12:0))*60+Number(m[2]):1441}
+const imps={High:"high",Medium:"medium",Low:"low","Non-Economic":"non"},cell=(t,c)=>{const td=document.createElement("td");if(c)td.className=c;td.textContent=t||"—";return td};
+function row(e){const tr=document.createElement("tr"),td=document.createElement("td"),dot=document.createElement("span");tr.append(cell(e.time,"time"),cell(e.currency,"ccy"));td.className="impact";dot.className=`dot ${imps[e.impact]||"non"}`;td.append(dot,e.impact||"—");tr.append(td,cell(e.title,"event"));const a=cell(e.actual,"num actual");if(e.actualStatus==="better")a.classList.add("better");if(e.actualStatus==="worse")a.classList.add("worse");tr.append(a,cell(e.forecast,"num"),cell(e.previous,"num"));return tr}
+function render(){if(st.failed){B.replaceChildren();T.hidden=E.hidden=true;return}const q=st.q.trim().toLowerCase(),rows=st.events.filter(e=>(!st.high||e.impact==="High")&&(!q||`${e.title} ${e.currency} ${e.impact}`.toLowerCase().includes(q))),n=st.events.length,m=rows.length;B.replaceChildren(...rows.map(row));S.textContent=n===0?nice(st.date):`${nice(st.date)} · ${m===n?`${n} events`:`${m} of ${n} events`}`;T.hidden=m===0;E.hidden=m!==0;E.textContent=n===0?"Nothing scheduled for this day.":"No events match the filter."}
+async function load(){const d=st.date;st.failed=false;S.textContent="loading…";$("#csv").href=`/api/v1/calendar/${d}.csv`;try{const r=await fetch(`/api/v1/calendar/${d}`,{cache:"no-store"});if(!r.ok)throw Error(`HTTP ${r.status}`);const data=await r.json();if(d!==st.date)return;st.events=(data.events||[]).slice().sort((a,b)=>mins(a.time)-mins(b.time));render()}catch(err){st.failed=true;st.events=[];render();S.textContent=`couldn't load ${nice(d)} — ${err.message}`}}
+function go(iso){st.date=iso;D.value=iso;load()}
+function view(name){const a=name==="api";V.hidden=a;A.hidden=!a;for(const t of tabs)t.classList.toggle("active",t.dataset.view===(a?"api":"calendar"));document.title=a?"API · Forex calendar":"Forex calendar"}
+for(const e of document.querySelectorAll(".base"))e.textContent=location.origin;
+D.value=st.date;
+D.onchange=()=>{if(D.value)go(D.value)};
+$("#prev").onclick=()=>go(shift(st.date,-1));
+$("#next").onclick=()=>go(shift(st.date,1));
+$("#today").onclick=()=>go(today());
+$("#reload").onclick=load;
+$("#q").oninput=e=>{st.q=e.target.value;render()};
+$("#high").onchange=e=>{st.high=e.target.checked;render()};
+document.onkeydown=e=>{if(e.target instanceof HTMLInputElement||!A.hidden)return;if(e.key==="ArrowLeft")go(shift(st.date,-1));if(e.key==="ArrowRight")go(shift(st.date,1))};
+window.onhashchange=()=>view(location.hash.slice(1));
+view(location.hash.slice(1));load();
+</script>
 </body>
 </html>
